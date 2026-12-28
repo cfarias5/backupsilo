@@ -61,7 +61,7 @@ export default function LockScreen({ mode }: { mode: 'create' | 'unlock' }) {
   }
 
   return (
-    <div className="relative h-full flex items-center justify-center p-6">
+    <div className="relative h-full flex items-center justify-center p-4 sm:p-6">
       <button
         onClick={toggleTheme}
         className="absolute top-5 right-5 btn-icon"

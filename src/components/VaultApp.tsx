@@ -4,7 +4,7 @@ import {
   Search, Plus, Lock, Star, Folder as FolderIcon, KeyRound, Copy, Eye, EyeOff,
   Trash2, Pencil, X, Download, Upload, Globe, User, FileText, Wand2, Check,
   LogOut, AlertTriangle, Database, FileUp, Sun, Moon, ChevronRight, FolderPlus, UserPlus, Users, Clock,
-  Image as ImageIcon, LayoutGrid, Table2, ShieldCheck, Info
+  Image as ImageIcon, LayoutGrid, Table2, ShieldCheck, Info, Menu
 } from 'lucide-react';
 import BackupSiloIcon from '../icons/backup-silo-256.webp';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -291,6 +291,8 @@ export default function VaultApp() {
   });
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
+  // Menú lateral en móvil/tablet (hamburguesa)
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   // Carpeta pendiente de borrar (con confirmación si tiene entradas)
   const [folderToDelete, setFolderToDelete] = useState<{ name: string; count: number } | null>(null);
   const [deletingFolder, setDeletingFolder] = useState(false);
@@ -323,6 +325,7 @@ export default function VaultApp() {
         setShowSettings(false);
         setShowAbout(false);
         setFolderToDelete(null);
+        setSidebarOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -381,6 +384,7 @@ export default function VaultApp() {
       setNewFolderName('');
       setCreatingFolder(false);
       setFilter({ kind: 'folder', value: name });
+      setSidebarOpen(false);
       setToast(`Carpeta "${name}" creada`);
     } catch (e: any) {
       setToast(e?.message || 'No se pudo crear la carpeta');
@@ -446,25 +450,52 @@ export default function VaultApp() {
     setEditing(null);
   }
 
+  // Cierra el cajón al elegir una sección (sensible en móvil/tablet)
+  function pickFilter(f: Filter) {
+    setFilter(f);
+    setSidebarOpen(false);
+  }
+
   return (
     <div className="h-full flex overflow-hidden">
+      {/* Overlay del menú (solo móvil/tablet) */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 shrink-0 border-r border-vault-600/30 bg-vault-900/50 backdrop-blur-md flex flex-col">
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-[17rem] max-w-[85vw] shrink-0 flex-col border-r border-vault-600/30 bg-vault-900/95 shadow-2xl backdrop-blur-md transition-transform duration-200 ease-out lg:static lg:z-auto lg:w-64 lg:translate-x-0 lg:bg-vault-900/50 lg:shadow-none ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         <div className="px-5 py-5 border-b border-vault-600/30">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-accent/15 border border-accent/25">
               <img src={BackupSiloIcon} alt="BackupSilo" className="h-full w-full object-cover" />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="font-semibold text-slate-100 leading-tight">BackupSilo</div>
               <div className="text-[11px] text-slate-500">Vault local cifrado</div>
             </div>
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="btn-icon !h-9 !w-9 lg:hidden"
+              aria-label="Cerrar menú"
+              title="Cerrar menú"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
         </div>
 
         <nav className="flex-1 overflow-y-auto p-3 space-y-1">
           <button
-            onClick={() => setFilter({ kind: 'all' })}
+            onClick={() => pickFilter({ kind: 'all' })}
             className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${filter.kind === 'all' ? 'bg-accent/15 text-slate-100 border border-accent/25' : 'text-slate-400 hover:bg-vault-800 hover:text-slate-200 border border-transparent'}`}
           >
             <KeyRound className="h-4 w-4" />
@@ -472,7 +503,7 @@ export default function VaultApp() {
             <span className="text-xs text-slate-500">{entries.length}</span>
           </button>
           <button
-            onClick={() => setFilter({ kind: 'favorites' })}
+            onClick={() => pickFilter({ kind: 'favorites' })}
             className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${filter.kind === 'favorites' ? 'bg-accent/15 text-slate-100 border border-accent/25' : 'text-slate-400 hover:bg-vault-800 hover:text-slate-200 border border-transparent'}`}
           >
             <Star className="h-4 w-4" />
@@ -502,7 +533,7 @@ export default function VaultApp() {
               {folders.map(([name, count]) => (
                 <div key={name} className="group relative">
                   <button
-                    onClick={() => setFilter({ kind: 'folder', value: name })}
+                    onClick={() => pickFilter({ kind: 'folder', value: name })}
                     className={`w-full flex items-center gap-3 rounded-xl pl-3 pr-8 py-2.5 text-sm transition ${filter.kind === 'folder' && filter.value === name ? 'bg-accent/15 text-slate-100 border border-accent/25' : 'text-slate-400 hover:bg-vault-800 hover:text-slate-200 border border-transparent'}`}
                   >
                     <FolderIcon className="h-4 w-4 shrink-0" />
@@ -564,7 +595,7 @@ export default function VaultApp() {
         </nav>
 
         <div className="p-3 border-t border-vault-600/30 space-y-1">
-          <button onClick={() => setShowImport(true)} className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-400 hover:bg-vault-800 hover:text-slate-200 transition">
+          <button onClick={() => { setSidebarOpen(false); setShowImport(true); }} className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-400 hover:bg-vault-800 hover:text-slate-200 transition">
             <Upload className="h-4 w-4" /> Importar
           </button>
           <button
@@ -579,7 +610,7 @@ export default function VaultApp() {
             <Lock className="h-4 w-4" /> Bloquear vault
           </button>
           <button
-            onClick={backToPicker}
+            onClick={() => { setSidebarOpen(false); backToPicker(); }}
             className="mt-1 w-full flex items-center gap-3 rounded-xl border border-red-500/25 px-3 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 hover:border-red-500/45 transition"
             title="Cerrar sesión y volver a la lista de cuentas"
           >
@@ -587,7 +618,7 @@ export default function VaultApp() {
           </button>
 
           <button
-            onClick={() => setShowAbout(true)}
+            onClick={() => { setSidebarOpen(false); setShowAbout(true); }}
             className="w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-500 hover:bg-vault-800 hover:text-slate-200 transition"
             title="Acerca de BackupSilo"
           >
@@ -599,7 +630,17 @@ export default function VaultApp() {
       {/* Main */}
       <main className="flex-1 min-w-0 flex flex-col">
         {/* Top bar */}
-        <header className="pl-6 pr-4 py-4 border-b border-vault-600/30 bg-vault-950/40 backdrop-blur-sm flex items-center gap-4">
+        <header className="pl-3 pr-3 sm:pl-6 sm:pr-4 py-3 sm:py-4 border-b border-vault-600/30 bg-vault-950/40 backdrop-blur-sm flex items-center gap-2 sm:gap-4">
+          {/* Hamburguesa (solo móvil/tablet) */}
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="btn-icon shrink-0 lg:hidden"
+            aria-label="Abrir menú"
+            title="Abrir menú"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
           <div className="flex-1 min-w-0 relative max-w-xl">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <input
@@ -611,11 +652,11 @@ export default function VaultApp() {
             />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <button onClick={() => setShowImport(true)} className="btn-secondary py-2.5">
+            <button onClick={() => setShowImport(true)} className="btn-secondary py-2.5" title="Importar" aria-label="Importar">
               <Upload className="h-4 w-4" /> <span className="hidden sm:inline">Importar</span>
             </button>
-            <button onClick={openNew} className="btn-primary py-2.5">
-              <Plus className="h-4 w-4" /> Nueva entrada
+            <button onClick={openNew} className="btn-primary py-2.5" title="Nueva entrada" aria-label="Nueva entrada">
+              <Plus className="h-4 w-4" /> <span className="hidden sm:inline">Nueva entrada</span>
             </button>
             <button
               onClick={() => setShowSettings(true)}
@@ -644,8 +685,8 @@ export default function VaultApp() {
         </header>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
-          <div className="mb-5 flex items-end justify-between gap-4">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-2xl font-bold text-slate-100">
                 {filter.kind === 'all' ? 'Todas las entradas' : filter.kind === 'favorites' ? 'Favoritas' : filter.value}
@@ -713,7 +754,7 @@ export default function VaultApp() {
               onToggleFav={(e) => handleSave({ ...e, favorite: !e.favorite })}
             />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4">
               {filtered.map((entry) => (
                 <EntryCard
                   key={entry.id}
@@ -1095,7 +1136,7 @@ export default function VaultApp() {
             initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.96 }}
-            className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-card backdrop-blur-md ${
+            className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-card backdrop-blur-md ${
               toast.kind === 'error'
                 ? 'border-red-500/35 bg-red-500/12 text-red-200'
                 : toast.kind === 'info'
@@ -1543,7 +1584,7 @@ function EntryModal({
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <motion.div initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.98 }} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-vault-600/50 bg-vault-900/95 shadow-2xl">
-        <div className="flex items-center justify-between gap-4 px-6 py-5 border-b border-vault-600/30">
+        <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 sm:py-5 border-b border-vault-600/30">
           <div>
             <h3 className="text-lg font-semibold text-slate-100">{entry.title ? 'Editar entrada' : 'Nueva entrada'}</h3>
             <p className="text-xs text-slate-500 mt-0.5">Los datos se cifran con AES-256-GCM antes de guardarse.</p>
@@ -1551,7 +1592,7 @@ function EntryModal({
           <button onClick={onClose} className="btn-icon"><X className="h-5 w-5" /></button>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           <Field label="Título" icon={<FileText className="h-4 w-4" />}>
             <input className="input-base pl-11" value={draft.title} onChange={(e) => set('title', e.target.value)} placeholder="Ej. GitHub, Gmail, Banco..." />
           </Field>
@@ -1753,7 +1794,7 @@ function EntryModal({
           </label>
         </div>
 
-        <div className="flex items-center justify-between gap-3 px-6 py-5 border-t border-vault-600/30 bg-vault-950/30 rounded-b-3xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 sm:py-5 border-t border-vault-600/30 bg-vault-950/30 rounded-b-3xl">
           <div>
             {entry.createdAt && (
               <button onClick={() => onDelete(entry)} className="btn-danger py-2.5">
@@ -1822,7 +1863,7 @@ function ImportModal({
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <motion.div initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.98 }} className="w-full max-w-xl rounded-3xl border border-vault-600/50 bg-vault-900/95 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between gap-4 px-6 py-5 border-b border-vault-600/30">
+        <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 sm:py-5 border-b border-vault-600/30">
           <div>
             <h3 className="text-lg font-semibold text-slate-100">Importar contraseñas</h3>
             <p className="text-xs text-slate-500 mt-0.5">Desde CSV, Excel, JSON (Bitwarden), KeePass CSV y más.</p>
@@ -1830,7 +1871,7 @@ function ImportModal({
           <button onClick={onClose} className="btn-icon"><X className="h-5 w-5" /></button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-5">
           <div className="rounded-2xl border border-dashed border-vault-600/70 bg-vault-800/30 p-6 text-center">
             <FileUp className="h-8 w-8 text-accent-light mx-auto mb-3" />
             <p className="text-sm text-slate-200 font-medium">Selecciona un archivo</p>
@@ -1865,7 +1906,7 @@ function ImportModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 px-6 py-5 border-t border-vault-600/30 bg-vault-950/30">
+        <div className="flex flex-wrap items-center justify-end gap-3 px-4 sm:px-6 py-4 sm:py-5 border-t border-vault-600/30 bg-vault-950/30">
           <button onClick={onClose} className="btn-secondary" disabled={busy}>Cancelar</button>
           <button
             onClick={() => file && onImport(file)}
@@ -2063,7 +2104,7 @@ function SettingsModal({
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <motion.div initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.98 }} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-vault-600/50 bg-vault-900/95 shadow-2xl">
-        <div className="flex items-center justify-between gap-4 px-6 py-5 border-b border-vault-600/30">
+        <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 sm:py-5 border-b border-vault-600/30">
           <div>
             <h3 className="text-lg font-semibold text-slate-100">Configuración</h3>
             <p className="text-xs text-slate-500 mt-0.5">Seguridad, backups y mantenimiento del vault.</p>
@@ -2071,7 +2112,7 @@ function SettingsModal({
           <button onClick={onClose} className="btn-icon"><X className="h-5 w-5" /></button>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
           {/* Mi perfil (cualquier cuenta) */}
           {me && (
             <section className="rounded-2xl border border-vault-600/40 bg-vault-800/30 p-5">

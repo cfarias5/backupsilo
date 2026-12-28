@@ -8,7 +8,7 @@ import { ShieldAlert, Lock, Globe, Smartphone } from 'lucide-react';
  */
 export default function InsecureNotice() {
   return (
-    <div className="h-full overflow-y-auto p-6">
+    <div className="h-full overflow-y-auto p-4 sm:p-6">
       <div className="min-h-full flex items-center justify-center">
         <motion.div
           initial={{ opacity: 0, y: 16, scale: 0.98 }}

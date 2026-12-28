@@ -2,9 +2,10 @@ name: backupsilo
 
 services:
   backupsilo:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/cfarias5/backupsilo:latest
+    # Solo usa la imagen de GHCR (sin build local).
+    # Para actualizar: git push (Actions reconstruye) y luego:
+    #   docker compose pull && docker compose up -d
     container_name: backupsilo
     env_file:
       - stack.env

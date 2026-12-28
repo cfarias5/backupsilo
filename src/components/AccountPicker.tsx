@@ -33,7 +33,7 @@ export default function AccountPicker() {
   const toggleTheme = useUIStore((s) => s.toggleTheme);
 
   return (
-    <div className="relative h-full overflow-y-auto p-6">
+    <div className="relative h-full overflow-y-auto p-4 sm:p-6">
       <button
         onClick={toggleTheme}
         className="absolute top-5 right-5 btn-icon"
