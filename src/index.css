@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===================== TEMAS (tokens) ===================== */
+:root {
+  color-scheme: dark;
+
+  --page-bg: #0a0a12;
+  --grad-1: rgba(139, 92, 246, 0.18);
+  --grad-2: rgba(34, 211, 238, 0.10);
+  --grad-3: rgba(139, 92, 246, 0.08);
+  --glass-bg: rgba(24, 24, 40, 0.72);
+  --glass-border: rgba(139, 92, 246, 0.12);
+  --scroll-thumb: #2f2f4a;
+  --scroll-thumb-hover: #4b4b6a;
+
+  --vault-950: 10 10 18;
+  --vault-900: 17 17 28;
+  --vault-800: 24 24 40;
+  --vault-700: 35 35 56;
+  --vault-600: 47 47 74;
+
+  --accent: 139 92 246;
+  --accent-light: 167 139 250;
+  --accent-cyan: 34 211 238;
+
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --page-bg: #f3f5fa;
+  --grad-1: rgba(124, 58, 237, 0.10);
+  --grad-2: rgba(34, 211, 238, 0.08);
+  --grad-3: rgba(124, 58, 237, 0.05);
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(124, 58, 237, 0.16);
+  --scroll-thumb: #cbd5e1;
+  --scroll-thumb-hover: #94a3b8;
+
+  --vault-950: 243 245 250;
+  --vault-900: 255 255 255;
+  --vault-800: 255 255 255;
+  --vault-700: 233 237 246;
+  --vault-600: 203 213 225;
+
+  --accent: 124 58 237;
+  --accent-light: 109 40 217;
+  --accent-cyan: 8 145 178;
+
+  --slate-50: 255 255 255;
+  --slate-100: 15 23 42;
+  --slate-200: 30 41 59;
+  --slate-300: 51 65 85;
+  --slate-400: 71 85 105;
+  --slate-500: 100 116 139;
+  --slate-600: 148 163 184;
+  --slate-700: 203 213 225;
+  --slate-800: 226 232 240;
+  --slate-900: 241 245 249;
+  --slate-950: 248 250 252;
+}
+
+/* ===================== BASE ===================== */
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--slate-100);
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow: hidden;
+  transition: background-color 0.25s ease;
+}
+
+/* Fondo con gradientes sutiles */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 800px 500px at 20% 10%, var(--grad-1), transparent 60%),
+    radial-gradient(ellipse 600px 400px at 80% 80%, var(--grad-2), transparent 60%),
+    radial-gradient(ellipse 400px 300px at 70% 20%, var(--grad-3), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#root { position: relative; z-index: 1; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+/* ===================== COMPONENTES ===================== */
+@layer components {
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+}
+
+.card-surface {
+  @apply rounded-2xl border border-vault-600/40 bg-vault-800/55 backdrop-blur-sm;
+}
+
+.input-base {
+  @apply w-full rounded-xl bg-vault-800/80 border border-vault-600/60 px-4 py-3 text-slate-100 placeholder:text-slate-500 outline-none transition;
+}
+.input-base:focus {
+  @apply border-accent/70 ring-2 ring-accent/20;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 font-semibold text-white transition hover:bg-accent-light active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+}
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-vault-700/80 border border-vault-600/60 px-4 py-3 font-medium text-slate-200 transition hover:bg-vault-600/80 hover:border-vault-600 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+}
+.btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-500/15 border border-red-500/30 px-4 py-3 font-medium text-red-700 dark:text-red-300 transition hover:bg-red-500/25 active:scale-[0.99];
+}
+.btn-icon {
+  @apply inline-flex items-center justify-center rounded-lg p-2 text-slate-400 transition hover:bg-vault-700 hover:text-slate-100;
+}
+}

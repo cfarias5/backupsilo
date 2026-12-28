@@ -1,0 +1,37 @@
+# Stack para Portainer / usar la imagen publicada en GHCR.
+# En Portainer: Stacks -> Add stack -> pega este contenido y define las
+# variables de entorno abajo (o cargalas desde el editor de env de Portainer).
+#
+# IMPORTANTE: cambia "TU-USUARIO" por tu usuario/org de GitHub.
+
+name: backupsilo
+
+services:
+  backupsilo:
+    image: ghcr.io/TU-USUARIO/backupsilo:latest
+    container_name: backupsilo
+    environment:
+      PORT: 7071
+      DB_PATH: /data/vault.db
+      DATA_DIR: /data
+      # --- OBLIGATORIOS (cámbialos) ---
+      VITE_VAULT_PEPPER: ${VITE_VAULT_PEPPER:-cambia-este-pepper-por-un-texto-largo-y-aleatorio}
+      FAMILY_CODE: ${FAMILY_CODE:-cambia-este-codigo-familiar}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      # --- Opcionales ---
+      UNLOCK_MAX_ATTEMPTS: ${UNLOCK_MAX_ATTEMPTS:-5}
+      UNLOCK_LOCK_MINUTES: ${UNLOCK_LOCK_MINUTES:-5}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      APP_NAME: ${APP_NAME:-BackupSilo}
+    ports:
+      - "${APP_PORT:-7071}:7071"
+    volumes:
+      - vault-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  vault-data:

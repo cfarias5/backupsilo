@@ -1,0 +1,35 @@
+name: backupsilo
+
+services:
+  backupsilo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: backupsilo
+    env_file:
+      - stack.env
+    environment:
+      PORT: 7071
+      DB_PATH: /data/vault.db
+      DATA_DIR: /data
+    ports:
+      - "${APP_PORT:-7071}:7071"
+    volumes:
+      - vault-data:/data   # SQLite persistente (blobs cifrados)
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  cloudflare:
+    image: cloudflare/cloudflared:latest
+    container_name: backupsilo-tunnel
+    restart: always
+    command: tunnel run
+    env_file:
+      - stack.env
+
+
+volumes:
+  vault-data:

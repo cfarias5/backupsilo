@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-server
+data
+*.db
+*.db-*
+.DS_Store
+*.log
+.env
+.env.local
+# Secretos reales de la instancia (el repo público lleva stack.env.example)
+stack.env

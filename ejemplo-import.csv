@@ -1,0 +1,5 @@
+title,username,password,url,notes,folder,favorite,totp
+GitHub,ana@correo.com,"P@ssw0rd-segura-1",https://github.com,Cuenta personal del proyecto,Trabajo,1,
+Gmail,ana@correo.com,"Otra-clave-2026!",https://mail.google.com,,Personal,0,
+Banco ejemplo,ana.cliente,"clave-del-banco-9",https://banco.example.com,Token en la tarjeta,Bancos,1,123456
+WiFi casa,,clave-de-la-wifi-1,,Red doméstica,General,0,
